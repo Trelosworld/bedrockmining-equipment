@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bedrock Mining – English Proficiency Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1a2e; --ink2: #2d2d4a; --gold: #c9a84c; --gold2: #e8c96a;
+      --cream: #faf8f3; --surface: #ffffff; --muted: #6b6b8a;
+      --border: rgba(26,26,46,0.12); --green: #1a7a4a; --green-bg: #eaf7f0;
+      --red: #b83232; --red-bg: #fdf0f0;
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: #edeae3;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 680px;
+      background: var(--cream);
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 8px 40px rgba(26,26,46,0.14);
+    }
+
+    #app::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--ink) 0%, var(--gold) 50%, var(--ink) 100%);
+      z-index: 10;
+    }
+
+    .screen { display: none; padding: 2.5rem 2rem; animation: fadeIn 0.3s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── AUTH ── */
+    #auth-screen { max-width: 420px; margin: 0 auto; padding-top: 3rem; }
+
+    .brand { text-align: center; margin-bottom: 2.5rem; }
+    .brand-icon {
+      width: 56px; height: 56px; background: var(--ink); border-radius: 16px;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;
+    }
+    .brand-icon svg { width: 30px; height: 30px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .brand h1 { font-family: var(--font-display); font-size: 28px; color: var(--ink); font-weight: 400; }
+    .brand p { font-size: 13px; color: var(--muted); margin-top: 5px; letter-spacing: 0.02em; }
+
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--ink); margin-bottom: 7px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .field input {
+      width: 100%; padding: 12px 15px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-family: var(--font-body); font-size: 14px;
+      color: var(--ink); background: var(--surface); outline: none; transition: border-color 0.2s;
+    }
+    .field input:focus { border-color: var(--gold); }
+
+    .auth-btn {
+      width: 100%; padding: 13px; background: var(--ink); color: var(--cream);
+      border: none; border-radius: 10px; font-family: var(--font-body); font-size: 14px;
+      font-weight: 600; cursor: pointer; letter-spacing: 0.02em; transition: background 0.2s; margin-top: 0.5rem;
+    }
+    .auth-btn:hover { background: var(--ink2); }
+
+    .auth-error {
+      background: var(--red-bg); color: var(--red); border: 1px solid #f5c0c0;
+      border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 1rem; display: none;
+    }
+    .auth-error.show { display: block; }
+
+    /* ── LANDING ── */
+    #landing-screen { max-width: 580px; margin: 0 auto; }
+
+    .user-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+    }
+    .user-info { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--ink);
+      color: var(--gold); font-size: 15px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .user-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+    .user-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .logout-btn {
+      font-size: 12px; color: var(--muted); background: none;
+      border: 1px solid var(--border); border-radius: 6px; padding: 5px 11px; cursor: pointer; transition: all 0.2s;
+    }
+    .logout-btn:hover { color: var(--red); border-color: #f5c0c0; }
+
+    .landing-title { font-family: var(--font-display); font-size: 34px; color: var(--ink); margin-bottom: 6px; }
+    .landing-sub { font-size: 14px; color: var(--muted); margin-bottom: 2rem; line-height: 1.6; }
+
+    .level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+    .level-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 1.25rem 1rem; cursor: pointer; transition: all 0.2s;
+    }
+    .level-card:hover { border-color: var(--ink); }
+    .level-card.selected { border-color: var(--ink); background: var(--ink); }
+    .level-card.selected .lv { color: var(--gold2); }
+    .level-card.selected .lname { color: var(--cream); }
+    .level-card.selected .ldesc { color: rgba(250,248,243,0.6); }
+    .lv { font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 5px; letter-spacing: 0.06em; }
+    .lname { font-family: var(--font-display); font-size: 19px; color: var(--ink); margin-bottom: 4px; }
+    .ldesc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    .best-scores {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: none;
+    }
+    .best-scores.show { display: block; }
+    .bs-title { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+    .bs-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 4px 0; }
+    .bs-level { color: var(--ink); font-weight: 500; }
+    .bs-score { color: var(--gold); font-weight: 700; }
+
+    .start-btn {
+      width: 100%; padding: 14px; background: var(--gold); color: var(--ink);
+      border: none; border-radius: 12px; font-family: var(--font-body);
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.2s;
+    }
+    .start-btn:hover { background: var(--gold2); }
+
+    /* ── TEST ── */
+    #test-screen { max-width: 640px; margin: 0 auto; }
+
+    .test-header { display: flex; align-items: center; gap: 14px; margin-bottom: 1.75rem; }
+    .q-counter { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; white-space: nowrap; }
+    .prog-wrap { flex: 1; }
+    .prog-track { height: 4px; background: rgba(26,26,46,0.1); border-radius: 4px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--gold); border-radius: 4px; transition: width 0.4s ease; }
+    .timer { font-family: var(--font-display); font-size: 22px; color: var(--ink); min-width: 60px; text-align: right; }
+    .timer.warn { color: var(--red); }
+
+    .q-badge {
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; background: var(--ink); color: var(--gold);
+      border-radius: 6px; padding: 3px 10px; margin-bottom: 14px;
+    }
+    .q-text { font-family: var(--font-display); font-size: 22px; color: var(--ink); line-height: 1.45; margin-bottom: 1.75rem; font-weight: 400; }
+
+    .opts { display: grid; gap: 10px; margin-bottom: 1.25rem; }
+    .opt {
+      display: flex; align-items: center; gap: 14px; background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 16px;
+      cursor: pointer; font-size: 14px; color: var(--ink); text-align: left;
+      font-family: var(--font-body); transition: all 0.18s; width: 100%;
+    }
+    .opt:hover { border-color: var(--ink); }
+    .opt.correct { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+    .opt.wrong { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+    .opt-ltr {
+      width: 26px; height: 26px; border-radius: 7px; background: rgba(26,26,46,0.06);
+      font-size: 11px; font-weight: 700; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; color: var(--muted);
+    }
+    .opt.correct .opt-ltr { background: var(--green); color: white; }
+    .opt.wrong .opt-ltr { background: var(--red); color: white; }
+
+    .feedback { border-radius: 10px; padding: 12px 16px; font-size: 13px; line-height: 1.6; margin-bottom: 1.25rem; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-bg); color: #145a37; border: 1px solid #a8dfc0; }
+    .feedback.bad { background: var(--red-bg); color: #8b2222; border: 1px solid #f5c0c0; }
+
+    .next-row { display: flex; justify-content: flex-end; }
+    .next-btn {
+      background: var(--ink); color: var(--cream); border: none; border-radius: 10px;
+      padding: 11px 30px; font-family: var(--font-body); font-size: 14px;
+      font-weight: 600; cursor: pointer; opacity: 0.3; pointer-events: none; transition: all 0.2s;
+    }
+    .next-btn.on { opacity: 1; pointer-events: all; }
+    .next-btn.on:hover { background: var(--ink2); }
+
+    /* ── RESULTS ── */
+    #results-screen { max-width: 580px; margin: 0 auto; }
+
+    .result-top {
+      display: flex; align-items: center; gap: 2rem;
+      margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border);
+    }
+    .ring-wrap { position: relative; flex-shrink: 0; }
+    .ring-pct {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      font-family: var(--font-display); font-size: 28px; color: var(--ink);
+    }
+    .result-meta h2 { font-family: var(--font-display); font-size: 26px; color: var(--ink); margin-bottom: 6px; }
+    .result-meta p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .new-best {
+      display: inline-block; background: var(--gold); color: var(--ink);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+      border-radius: 6px; padding: 3px 10px; margin-top: 8px;
+    }
+
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.875rem 1rem; text-align: center; }
+    .stat-n { font-family: var(--font-display); font-size: 28px; color: var(--ink); }
+    .stat-l { font-size: 11px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .bd-title { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+    .bd-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .bd-lbl { font-size: 13px; color: var(--ink); flex: 0 0 90px; }
+    .bd-bar-bg { flex: 1; height: 6px; background: rgba(26,26,46,0.08); border-radius: 4px; overflow: hidden; }
+    .bd-bar { height: 100%; border-radius: 4px; }
+    .bd-num { font-size: 12px; color: var(--muted); flex: 0 0 36px; text-align: right; }
+
+    .res-btns { display: flex; gap: 10px; margin-top: 2rem; }
+    .res-btn-primary {
+      flex: 1; padding: 12px; background: var(--ink); color: var(--cream);
+      border: none; border-radius: 10px; font-family: var(--font-body);
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    .res-btn-primary:hover { background: var(--ink2); }
+    .res-btn-sec {
+      flex: 1; padding: 12px; background: var(--surface); color: var(--ink);
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: var(--font-body); font-size: 14px; cursor: pointer; transition: border-color 0.2s;
+    }
+    .res-btn-sec:hover { border-color: var(--ink); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 500px) {
+      .level-grid { grid-template-columns: 1fr; }
+      .result-top { flex-direction: column; text-align: center; }
+      .stat-row { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- AUTH -->
+  <div id="auth-screen" class="screen active">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M14.5 2.5c0 1.5-1.5 4-1.5 4h-2S9 4 9 2.5a2.75 2.75 0 0 1 5.5 0z"/>
+          <path d="M11 6.5 3 18h18L13 6.5"/>
+          <path d="M12 6.5v3M9.5 12h5"/>
+        </svg>
+      </div>
+      <h1>Bedrock Mining</h1>
+      <p>English Proficiency Testing Platform</p>
+    </div>
+    <div class="auth-error" id="auth-error"></div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Enter your username" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Enter your password" />
+    </div>
+    <button class="auth-btn" onclick="doLogin()">Sign in →</button>
+  </div>
+
+  <!-- LANDING -->
+  <div id="landing-screen" class="screen">
+    <div class="user-bar">
+      <div class="user-info">
+        <div class="avatar" id="user-avatar">A</div>
+        <div>
+          <div class="user-name" id="user-display">User</div>
+          <div class="user-sub">Ready to test your English?</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sign out</button>
+    </div>
+    <p class="landing-title">Choose your level</p>
+    <p class="landing-sub">20 questions · Grammar &amp; vocabulary · Timed</p>
+    <div class="level-grid">
+      <div class="level-card selected" data-level="beginner" onclick="selectLevel(this)">
+        <div class="lv">A1–A2</div>
+        <div class="lname">Beginner</div>
+        <div class="ldesc">Basic grammar &amp; common words</div>
+      </div>
+      <div class="level-card" data-level="intermediate" onclick="selectLevel(this)">
+        <div class="lv">B1–B2</div>
+        <div class="lname">Intermediate</div>
+        <div class="ldesc">Tenses, prepositions &amp; vocab</div>
+      </div>
+      <div class="level-card" data-level="advanced" onclick="selectLevel(this)">
+        <div class="lv">C1–C2</div>
+        <div class="lname">Advanced</div>
+        <div class="ldesc">Complex structures &amp; idioms</div>
+      </div>
+    </div>
+    <div class="best-scores" id="best-scores">
+      <div class="bs-title">Your best scores</div>
+      <div id="bs-content"></div>
+    </div>
+    <button class="start-btn" onclick="startTest()">Start Test →</button>
+  </div>
+
+  <!-- TEST -->
+  <div id="test-screen" class="screen">
+    <div class="test-header">
+      <span class="q-counter">Q <span id="qnum">1</span>/20</span>
+      <div class="prog-wrap">
+        <div class="prog-track"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+      </div>
+      <div class="timer" id="timer">4:00</div>
+    </div>
+    <div class="q-badge" id="qcat">Grammar</div>
+    <div class="q-text" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="next-row">
+      <button class="next-btn" id="next-btn" onclick="nextQ()">Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results-screen" class="screen">
+    <div class="result-top">
+      <div class="ring-wrap">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(26,26,46,0.08)" stroke-width="9"/>
+          <circle cx="55" cy="55" r="46" fill="none" stroke="#c9a84c" stroke-width="9"
+            stroke-linecap="round" stroke-dasharray="289" id="ring" stroke-dashoffset="289"
+            style="transform:rotate(-90deg);transform-origin:55px 55px;transition:stroke-dashoffset 0.8s ease"/>
+        </svg>
+        <div class="ring-pct" id="ring-pct">0%</div>
+      </div>
+      <div class="result-meta">
+        <h2 id="res-title">Well done!</h2>
+        <p id="res-msg">Here's your result.</p>
+        <div class="new-best hidden" id="new-best">🏆 New best score!</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-n" id="s-correct">0</div><div class="stat-l">Correct</div></div>
+      <div class="stat"><div class="stat-n" id="s-wrong">0</div><div class="stat-l">Incorrect</div></div>
+      <div class="stat"><div class="stat-n" id="s-time">0s</div><div class="stat-l">Time used</div></div>
+    </div>
+    <div class="bd-title">By category</div>
+    <div id="breakdown"></div>
+    <div class="res-btns">
+      <button class="res-btn-primary" onclick="goHome()">← Back to menu</button>
+      <button class="res-btn-sec" onclick="alert('Share feature: copy your score and send to your teacher!')">Share result ↗</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Storage helpers ──
+  const MEM = { users: {}, session: null, scores: {} };
+
+  function getUsers() {
+    try { const u = localStorage.getItem('bm_users'); return u ? JSON.parse(u) : MEM.users; }
+    catch(e) { return MEM.users; }
+  }
+  function saveUsers(u) {
+    MEM.users = u;
+    try { localStorage.setItem('bm_users', JSON.stringify(u)); } catch(e) {}
+  }
+  function getSession() {
+    if (MEM.session) return MEM.session;
+    try { return localStorage.getItem('bm_session'); } catch(e) { return null; }
+  }
+  function saveSession(u) {
+    MEM.session = u;
+    try { localStorage.setItem('bm_session', u); } catch(e) {}
+  }
+  function clearSession() {
+    MEM.session = null;
+    try { localStorage.removeItem('bm_session'); } catch(e) {}
+  }
+  function getScores(u) {
+    if (MEM.scores[u]) return MEM.scores[u];
+    try { const s = localStorage.getItem('bm_scores_' + u); return s ? JSON.parse(s) : {}; }
+    catch(e) { return {}; }
+  }
+  function saveScore(u, l, p) {
+    const s = getScores(u), isNew = !s[l] || p > s[l];
+    if (isNew) {
+      s[l] = p; MEM.scores[u] = s;
+      try { localStorage.setItem('bm_scores_' + u, JSON.stringify(s)); } catch(e) {}
+    }
+    return isNew;
+  }
+
+  // ── State ──
+  let currentUser = null, selectedLevel = 'beginner';
+  let questions = [], qIdx = 0, score = 0, answered = false;
+  let timerInt = null, secsLeft = 240, secsUsed = 0, catStats = {};
+
+  // ── Question Bank ──
+  const QUESTIONS = {
+    beginner: [
+      {cat:"Grammar",q:"Which sentence is correct?",opts:["She don't like coffee.","She doesn't like coffee.","She not like coffee.","She isn't like coffee."],ans:1,exp:"We use 'doesn't' (does not) with he/she/it in present simple."},
+      {cat:"Vocabulary",q:"What is the opposite of 'happy'?",opts:["Tall","Sad","Fast","Hot"],ans:1,exp:"The opposite of 'happy' is 'sad'."},
+      {cat:"Grammar",q:"Fill in the blank: 'I _____ a student.'",opts:["am","is","are","be"],ans:0,exp:"With 'I', we always use 'am'."},
+      {cat:"Vocabulary",q:"Which word means a place where you sleep when you travel?",opts:["Library","Hospital","Hotel","School"],ans:2,exp:"A hotel is a place where travellers pay to stay."},
+      {cat:"Grammar",q:"Which sentence uses the past tense correctly?",opts:["I go to school yesterday.","I went to school yesterday.","I goed to school yesterday.","I going to school yesterday."],ans:1,exp:"The past tense of 'go' is irregular — it is 'went'."},
+      {cat:"Vocabulary",q:"What does 'big' mean?",opts:["Small","Fast","Large","Cold"],ans:2,exp:"'Big' means large in size."},
+      {cat:"Grammar",q:"'Where _____ she live?' — fill in the blank.",opts:["do","does","is","are"],ans:1,exp:"With 'she', we use 'does' to form present simple questions."},
+      {cat:"Vocabulary",q:"Which is a fruit?",opts:["Carrot","Potato","Mango","Onion"],ans:2,exp:"A mango is a fruit. The others are vegetables."},
+      {cat:"Grammar",q:"'There _____ two cats.' — fill in the blank.",opts:["is","are","am","be"],ans:1,exp:"We use 'are' with plural nouns."},
+      {cat:"Vocabulary",q:"What do you use to write on paper?",opts:["Spoon","Pen","Shoe","Bag"],ans:1,exp:"A pen is a writing tool."},
+      {cat:"Grammar",q:"Which word completes: 'He _____ football every Sunday.'",opts:["play","plays","playing","played"],ans:1,exp:"With 'he', present simple uses the base verb + 's'."},
+      {cat:"Vocabulary",q:"What is another word for 'begin'?",opts:["Stop","Start","Finish","Close"],ans:1,exp:"'Start' and 'begin' have the same meaning."},
+      {cat:"Grammar",q:"Choose the correct plural: 'one child, two _____'",opts:["childs","childrens","children","child"],ans:2,exp:"'Children' is the irregular plural of 'child'."},
+      {cat:"Vocabulary",q:"Which word describes how something looks?",opts:["Quickly","Beautiful","Run","Eat"],ans:1,exp:"'Beautiful' is an adjective — it describes appearance."},
+      {cat:"Grammar",q:"'She _____ her homework now.' — choose the correct form.",opts:["do","does","is doing","done"],ans:2,exp:"We use 'is doing' (present continuous) for actions happening right now."},
+      {cat:"Vocabulary",q:"What do you call the meal you eat in the morning?",opts:["Lunch","Dinner","Breakfast","Snack"],ans:2,exp:"Breakfast is the first meal of the day, eaten in the morning."},
+      {cat:"Grammar",q:"Which sentence is a question?",opts:["She likes dogs.","He went home.","Do you speak English?","They are students."],ans:2,exp:"Questions begin with a question word or auxiliary verb like 'Do'."},
+      {cat:"Vocabulary",q:"Which word means very cold?",opts:["Boiling","Warm","Freezing","Mild"],ans:2,exp:"'Freezing' means extremely cold."},
+      {cat:"Grammar",q:"'I _____ never eaten sushi.' — fill in the blank.",opts:["am","have","has","had"],ans:1,exp:"We use 'have' with 'I/you/we/they' in the present perfect."},
+      {cat:"Vocabulary",q:"What is the colour of the sky on a clear day?",opts:["Green","Red","Yellow","Blue"],ans:3,exp:"The sky appears blue on a clear, sunny day."},
+    ],
+    intermediate: [
+      {cat:"Grammar",q:"'By the time she arrived, they _____ dinner.'",opts:["finished","had finished","have finished","were finishing"],ans:1,exp:"Past perfect 'had finished' shows completion before another past action."},
+      {cat:"Vocabulary",q:"What does 'ambiguous' mean?",opts:["Very clear","Open to more than one interpretation","Extremely happy","Completely wrong"],ans:1,exp:"'Ambiguous' means unclear or open to multiple interpretations."},
+      {cat:"Grammar",q:"'She's used to _____ late.' — fill in the blank.",opts:["work","worked","working","works"],ans:2,exp:"'Be used to' is followed by a gerund (verb + -ing)."},
+      {cat:"Vocabulary",q:"'The medicine had an immediate _____ on his symptoms.'",opts:["affect","effect","effort","defect"],ans:1,exp:"'Effect' (noun) is the result. 'Affect' is usually the verb."},
+      {cat:"Grammar",q:"'If I _____ more time, I would travel the world.'",opts:["have","had","would have","will have"],ans:1,exp:"Second conditional: 'if + past simple, would + infinitive'."},
+      {cat:"Vocabulary",q:"What does 'persevere' mean?",opts:["Give up quickly","Continue despite difficulty","Move very fast","Complain loudly"],ans:1,exp:"To 'persevere' means to keep going despite difficulty."},
+      {cat:"Grammar",q:"'The report _____ before noon.' (passive)",opts:["must submit","must be submitted","must submitted","must been submitted"],ans:1,exp:"Passive voice: 'must be + past participle'."},
+      {cat:"Vocabulary",q:"Which is a synonym of 'concise'?",opts:["Lengthy","Brief","Confusing","Loud"],ans:1,exp:"'Concise' and 'brief' both mean short and to the point."},
+      {cat:"Grammar",q:"'Neither the teachers nor the principal _____ available.'",opts:["were","was","are","have been"],ans:1,exp:"With 'neither...nor', the verb agrees with the nearest subject ('principal' = singular, so 'was')."},
+      {cat:"Vocabulary",q:"What does 'eloquent' mean?",opts:["Silent and reserved","Fluent and persuasive in speech","Rude and aggressive","Slow and hesitant"],ans:1,exp:"'Eloquent' describes clear, persuasive, and expressive speech."},
+      {cat:"Grammar",q:"Choose the correct reported speech: She said, 'I am tired.'",opts:["She said she is tired.","She said she was tired.","She said she were tired.","She said she will be tired."],ans:1,exp:"In reported speech, present tense shifts to past: 'am' becomes 'was'."},
+      {cat:"Vocabulary",q:"What does 'monotonous' mean?",opts:["Exciting and varied","Dull and repetitive","Loud and dramatic","Quick and efficient"],ans:1,exp:"'Monotonous' describes something tediously repetitive and unchanging."},
+      {cat:"Grammar",q:"'She wishes she _____ speak French.' — fill in the blank.",opts:["can","could","will","would"],ans:1,exp:"After 'wish', we use the past tense: 'could' (not 'can')."},
+      {cat:"Vocabulary",q:"Which word means to officially end a law or agreement?",opts:["Enforce","Propose","Abolish","Adopt"],ans:2,exp:"To 'abolish' means to formally put an end to a system, law, or practice."},
+      {cat:"Grammar",q:"Which sentence uses 'despite' correctly?",opts:["Despite of the rain, we went out.","Despite the rain, we went out.","Despite that it rained, we went out.","Despite it was raining, we went out."],ans:1,exp:"'Despite' is followed directly by a noun or gerund — not 'of' or a clause."},
+      {cat:"Vocabulary",q:"What does 'inevitable' mean?",opts:["Unlikely to happen","Avoidable with effort","Certain to happen","Surprising and sudden"],ans:2,exp:"'Inevitable' means certain to happen; impossible to avoid."},
+      {cat:"Grammar",q:"'I'd rather you _____ smoke in here.' — fill in the blank.",opts:["don't","didn't","won't","hadn't"],ans:1,exp:"'Would rather + subject' takes the past tense: 'didn't'."},
+      {cat:"Vocabulary",q:"What does 'impartial' mean?",opts:["Strongly biased","Treating all sides equally","Partially completed","Very emotional"],ans:1,exp:"'Impartial' means not favouring one side; fair and neutral."},
+      {cat:"Grammar",q:"'Hardly had she left _____ the phone rang.'",opts:["than","then","when","while"],ans:2,exp:"'Hardly...when' is the correct collocation for this inverted structure."},
+      {cat:"Vocabulary",q:"What is an 'anecdote'?",opts:["A scientific fact","A short, amusing personal story","A formal argument","A type of medicine"],ans:1,exp:"An 'anecdote' is a short, often amusing account of a real incident."},
+    ],
+    advanced: [
+      {cat:"Grammar",q:"Which sentence contains a dangling modifier?",opts:["Running down the street, the dog barked.","Having finished the report, the meeting was cancelled.","She smiled as she read the letter.","The cake, baked by her mother, was delicious."],ans:1,exp:"'Having finished the report' dangles — it implies the meeting finished it, not a person."},
+      {cat:"Vocabulary",q:"What does 'sycophant' mean?",opts:["A type of musical instrument","A person who flatters others for personal gain","A medical condition","An ancient philosopher"],ans:1,exp:"A 'sycophant' uses flattery to gain favour from those in power."},
+      {cat:"Grammar",q:"'The committee recommended that she _____ the project.' (subjunctive)",opts:["leads","lead","would lead","led"],ans:1,exp:"The subjunctive uses the base verb form: 'recommended that she lead'."},
+      {cat:"Vocabulary",q:"'The speech said much but meant little.' Which word fits?",opts:["Brevity","Veracity","Verbosity","Euphemism"],ans:2,exp:"'Verbosity' means using more words than necessary, making speech empty."},
+      {cat:"Grammar",q:"Which is correct?",opts:["Whomever arrives first should sign in.","Whoever arrives first should sign in.","Who arrives first should sign in.","Whomever first arriving should sign in."],ans:1,exp:"'Whoever' is a subject pronoun — subject of 'arrives'. 'Whomever' is object."},
+      {cat:"Vocabulary",q:"What does 'laconic' mean?",opts:["Talkative and verbose","Using very few words","Deeply philosophical","Emotionally expressive"],ans:1,exp:"'Laconic' means expressing much in few words."},
+      {cat:"Grammar",q:"'The data _____ inconclusive.' — preferred in formal writing?",opts:["is","are","were being","was being"],ans:1,exp:"Formally, 'data' is plural of 'datum', so 'are' is preferred in academic writing."},
+      {cat:"Vocabulary",q:"What is a 'pyrrhic victory'?",opts:["An easy win","A win so costly it is essentially a loss","A surprise victory","A win through deception"],ans:1,exp:"A 'pyrrhic victory' inflicts such losses on the winner it is tantamount to defeat."},
+      {cat:"Grammar",q:"Which uses the Oxford comma correctly?",opts:["She invited Tom Dick and Harry.","She invited Tom, Dick and, Harry.","She invited Tom, Dick, and Harry.","She invited, Tom, Dick, and Harry."],ans:2,exp:"The Oxford comma appears before the final 'and': 'Tom, Dick, and Harry.'"},
+      {cat:"Vocabulary",q:"What does 'ephemeral' mean?",opts:["Permanent and lasting","Lasting for a very short time","Extremely important","Widely celebrated"],ans:1,exp:"'Ephemeral' describes something fleeting or transient."},
+      {cat:"Grammar",q:"'It was he who committed the error, not I.' — is this grammatically correct?",opts:["Yes, correct as written","No — should be 'him'","No — should be 'himself'","No — should be 'whom'"],ans:0,exp:"'It was he' correctly uses the subject pronoun after 'to be' in formal English."},
+      {cat:"Vocabulary",q:"What does 'tendentious' mean?",opts:["Balanced and neutral","Promoting a particular cause or point of view","Slow and hesitant","Vague and unclear"],ans:1,exp:"'Tendentious' describes writing or speech that promotes a particular point of view."},
+      {cat:"Grammar",q:"Identify the sentence with correct subject-verb agreement:",opts:["A number of students was absent.","The number of errors are increasing.","A number of students were absent.","The number of errors is increasing."],ans:3,exp:"'The number' is singular ('is'), but 'a number' is plural ('were'). Option D is correct."},
+      {cat:"Vocabulary",q:"What does 'equivocate' mean?",opts:["To state clearly and directly","To use vague language to avoid commitment","To agree enthusiastically","To repeat something exactly"],ans:1,exp:"To 'equivocate' is to use ambiguous language to conceal the truth or avoid commitment."},
+      {cat:"Grammar",q:"'No sooner had he arrived _____ the argument started.'",opts:["when","than","then","that"],ans:1,exp:"'No sooner...than' is the correct fixed collocation."},
+      {cat:"Vocabulary",q:"What does 'perfidious' mean?",opts:["Extremely skilled","Deeply loyal","Deceitful and untrustworthy","Unnecessarily verbose"],ans:2,exp:"'Perfidious' means deceitful and guilty of betrayal."},
+      {cat:"Grammar",q:"Which correctly uses the past perfect continuous?",opts:["She had been waiting for three hours when he arrived.","She has been waiting for three hours when he arrived.","She was waiting for three hours when he arrived.","She had waited for three hours since he arrived."],ans:0,exp:"Past perfect continuous = 'had been + -ing', used for ongoing actions before a past point."},
+      {cat:"Vocabulary",q:"What is 'cognitive dissonance'?",opts:["Perfect mental clarity","Discomfort from holding conflicting beliefs simultaneously","A form of selective memory","Extreme focus on a single idea"],ans:1,exp:"'Cognitive dissonance' is the mental discomfort of holding contradictory beliefs at the same time."},
+      {cat:"Grammar",q:"Which sentence is grammatically correct?",opts:["Between you and I, this is wrong.","Between you and me, this is wrong.","Between you and myself, this is wrong.","Between you and mine, this is wrong."],ans:1,exp:"'Between' is a preposition and takes object pronouns: 'you and me', not 'you and I'."},
+      {cat:"Vocabulary",q:"What does 'liminal' mean?",opts:["Extremely bright","Relating to a transitional or in-between state","Concerned with limits and boundaries only","Lasting for a very long time"],ans:1,exp:"'Liminal' refers to a threshold or transitional state — between two phases or conditions."},
+    ]
+  };
+
+  // ── Helpers ──
+  function shuffle(a) {
+    const arr = [...a];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+  function showError(msg) {
+    const el = document.getElementById('auth-error');
+    el.textContent = msg; el.classList.add('show');
+  }
+
+  // ── Auth ──
+  function doLogin() {
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value;
+    if (!u || !p) return showError('Please fill in all fields.');
+    const users = getUsers();
+    if (!users[u] || users[u].password !== p) return showError('Incorrect username or password.');
+    saveSession(u);
+    currentUser = { username: u, name: users[u].name };
+    enterApp();
+  }
+  document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+  function doLogout() { clearSession(); currentUser = null; show('auth-screen'); }
+
+  // ── App Entry ──
+  function enterApp() {
+    document.getElementById('user-display').textContent = currentUser.name;
+    document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+    loadBestScores();
+    show('landing-screen');
+  }
+  function loadBestScores() {
+    const scores = getScores(currentUser.username);
+    const keys = Object.keys(scores);
+    const box = document.getElementById('best-scores');
+    if (!keys.length) { box.classList.remove('show'); return; }
+    box.classList.add('show');
+    const labels = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+    document.getElementById('bs-content').innerHTML = keys.map(k =>
+      `<div class="bs-row"><span class="bs-level">${labels[k] || k}</span><span class="bs-score">${scores[k]}%</span></div>`
+    ).join('');
+  }
+  function selectLevel(card) {
+    document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedLevel = card.dataset.level;
+  }
+
+  // ── Test ──
+  function startTest() {
+    questions = shuffle(QUESTIONS[selectedLevel]);
+    qIdx = 0; score = 0; answered = false; catStats = {};
+    secsLeft = 240; secsUsed = 0;
+    clearInterval(timerInt);
+    show('test-screen');
+    loadQ();
+    timerInt = setInterval(() => {
+      secsLeft--; secsUsed++;
+      const m = Math.floor(secsLeft / 60), s = secsLeft % 60;
+      const t = document.getElementById('timer');
+      t.textContent = m + ':' + String(s).padStart(2, '0');
+      t.classList.toggle('warn', secsLeft <= 30);
+      if (secsLeft <= 0) { clearInterval(timerInt); finishTest(); }
+    }, 1000);
+  }
+
+  function loadQ() {
+    answered = false;
+    const q = questions[qIdx];
+    document.getElementById('qnum').textContent = qIdx + 1;
+    document.getElementById('qcat').textContent = q.cat;
+    document.getElementById('qtext').textContent = q.q;
+    document.getElementById('prog').style.width = Math.round((qIdx / 20) * 100) + '%';
+    document.getElementById('feedback').className = 'feedback';
+    const nb = document.getElementById('next-btn');
+    nb.classList.remove('on');
+    nb.textContent = qIdx === 19 ? 'Finish →' : 'Next →';
+    const letters = ['A', 'B', 'C', 'D'];
+    document.getElementById('opts').innerHTML = q.opts.map((o, i) =>
+      `<button class="opt" onclick="pick(${i},this)"><span class="opt-ltr">${letters[i]}</span>${o}</button>`
+    ).join('');
+  }
+
+  function pick(idx, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[qIdx];
+    document.querySelectorAll('.opt').forEach(b => b.style.pointerEvents = 'none');
+    if (!catStats[q.cat]) catStats[q.cat] = { c: 0, t: 0 };
+    catStats[q.cat].t++;
+    const fb = document.getElementById('feedback');
+    if (idx === q.ans) {
+      btn.classList.add('correct'); score++; catStats[q.cat].c++;
+      fb.textContent = '✓ Correct! ' + q.exp; fb.className = 'feedback show ok';
+    } else {
+      btn.classList.add('wrong');
+      document.querySelectorAll('.opt')[q.ans].classList.add('correct');
+      fb.textContent = '✗ Not quite. ' + q.exp; fb.className = 'feedback show bad';
+    }
+    document.getElementById('next-btn').classList.add('on');
+  }
+
+  function nextQ() { qIdx++; if (qIdx >= 20) finishTest(); else loadQ(); }
+
+  // ── Results ──
+  function finishTest() {
+    clearInterval(timerInt);
+    const pct = Math.round((score / 20) * 100);
+    const isNew = saveScore(currentUser.username, selectedLevel, pct);
+    document.getElementById('ring-pct').textContent = pct + '%';
+    document.getElementById('ring').setAttribute('stroke-dashoffset', Math.round(289 - (pct / 100) * 289));
+    document.getElementById('s-correct').textContent = score;
+    document.getElementById('s-wrong').textContent = 20 - score;
+    document.getElementById('s-time').textContent = secsUsed + 's';
+    document.getElementById('new-best').classList.toggle('hidden', !isNew);
+    const titles = [
+      [90, 'Exceptional!', 'Outstanding — your English is at a very high level.'],
+      [70, 'Well done!', 'A strong result. Keep practising to reach the top tier.'],
+      [50, 'Good effort!', "You're on the right track. Review weak areas and try again."],
+      [0,  'Keep at it!', 'Every expert started here. Focus on the feedback and try again.']
+    ];
+    const [, t, m] = titles.find(([n]) => pct >= n);
+    document.getElementById('res-title').textContent = t;
+    document.getElementById('res-msg').textContent = m;
+    document.getElementById('breakdown').innerHTML = Object.entries(catStats).map(([cat, d]) => {
+      const cp = Math.round((d.c / d.t) * 100);
+      const col = cp >= 70 ? '#1a7a4a' : cp >= 40 ? '#9a6500' : '#b83232';
+      return `<div class="bd-row">
+        <span class="bd-lbl">${cat}</span>
+        <div class="bd-bar-bg"><div class="bd-bar" style="width:${cp}%;background:${col}"></div></div>
+        <span class="bd-num">${d.c}/${d.t}</span>
+      </div>`;
+    }).join('');
+    show('results-screen');
+  }
+
+  function goHome() { loadBestScores(); show('landing-screen'); }
+
+  // ── Pre-load default account ──
+  (function seedAccount() {
+    const users = getUsers();
+    if (!users['MwangiAgnes']) {
+      users['MwangiAgnes'] = { name: 'Mwangi Agnes', password: '123456' };
+      saveUsers(users);
+    }
+  })();
+
+  // ── Auto-login ──
+  (function init() {
+    const sess = getSession();
+    if (sess) {
+      const users = getUsers();
+      if (users[sess]) { currentUser = { username: sess, name: users[sess].name }; enterApp(); return; }
+    }
+    show('auth-screen');
+  })();
+</script>
+</body>
+</html>
